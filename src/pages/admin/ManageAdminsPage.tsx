@@ -7,6 +7,7 @@ import {
   getStoredUser,
   type StaffMember,
 } from '../../lib/api';
+import { confirmDelete, confirmSave } from '../../lib/confirm';
 import './ManageTeachers.css';
 
 const PAGE_SIZE = 6;
@@ -107,6 +108,15 @@ export default function ManageAdminsPage() {
     event.preventDefault();
     setError(null);
     setSuccess(null);
+
+    const ok = await confirmSave(
+      editingId ? 'Update admin?' : 'Create admin?',
+      editingId
+        ? 'Save changes to this administrator account.'
+        : 'Create this new administrator account.'
+    );
+    if (!ok) return;
+
     setSubmitting(true);
 
     const payload = {
@@ -142,7 +152,8 @@ export default function ManageAdminsPage() {
       setError('You cannot delete your own account');
       return;
     }
-    const confirmed = window.confirm(
+    const confirmed = await confirmDelete(
+      'Delete admin?',
       `Delete ${person.first_name} ${person.last_name}? This cannot be undone.`
     );
     if (!confirmed) return;

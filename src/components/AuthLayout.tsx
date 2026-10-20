@@ -16,7 +16,8 @@ export default function AuthLayout({ title, subtitle, children }: AuthLayoutProp
         <div className="auth-scrim" aria-hidden="true" />
         <div className="auth-hero-content">
           <Link to="/login" className="auth-brand-mark">
-            Edu Learning Namibia
+            <img src="/logo.svg" alt="" width={36} height={36} />
+            <span>Edu Learning Namibia</span>
           </Link>
           <p className="auth-hero-line">Learning that reaches every classroom.</p>
         </div>

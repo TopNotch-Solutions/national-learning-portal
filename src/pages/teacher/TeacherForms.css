@@ -79,6 +79,93 @@
   }
 }
 
+.exam-modal-wide {
+  width: min(100%, 760px);
+}
+
+.exam-memo-actions {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.exam-memo-row-actions {
+  flex-wrap: wrap;
+}
+
+.exam-delete-btn {
+  color: #a33a2c !important;
+  border-color: rgba(163, 58, 44, 0.28) !important;
+}
+
+.exam-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.9rem;
+}
+
+.exam-preview-btn {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.exam-pdf-preview-card {
+  margin-top: 0.75rem;
+}
+
+.exam-pdf-frame {
+  display: block;
+  width: 100%;
+  height: min(52vh, 420px);
+  border: 0;
+  border-radius: 10px;
+  background: #0f172a;
+}
+
+.exam-pdf-lightbox {
+  cursor: default;
+  align-items: stretch;
+  place-items: center;
+}
+
+.exam-pdf-lightbox-panel {
+  width: min(96vw, 980px);
+  height: min(90vh, 860px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(8, 16, 28, 0.35);
+}
+
+.exam-pdf-lightbox-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.exam-pdf-lightbox-head h2 {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.exam-pdf-lightbox-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: #0f172a;
+}
+
 @media (min-width: 900px) {
   .teacher-form-layout {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);

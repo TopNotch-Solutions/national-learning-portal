@@ -6,6 +6,7 @@ import {
   apiPut,
   apiUpload,
 } from '../../lib/api';
+import ListPagination, { useListPagination } from '../../components/ListPagination';
 import {
   EXPLORE_CATEGORIES,
   MAX_EXPLORE_IMAGES,
@@ -18,6 +19,7 @@ import {
   type ExploreEntry,
   type ExploreFormState,
 } from '../../lib/explore';
+import { confirmDelete, confirmSave } from '../../lib/confirm';
 import './ManageExplore.css';
 
 type EditorTab = 'basics' | 'media' | 'location';
@@ -52,6 +54,16 @@ export default function ManageExplorePage() {
     () => entries.filter((e) => e.status === 'draft').length,
     [entries]
   );
+
+  const {
+    pageItems,
+    currentPage,
+    totalPages,
+    setPage,
+    showingFrom,
+    showingTo,
+    total,
+  } = useListPagination(entries, `${filterRegion}|${filterCategory}|${filterStatus}`);
 
   async function loadEntries() {
     setLoading(true);
@@ -174,6 +186,12 @@ export default function ManageExplorePage() {
       return;
     }
 
+    const ok = await confirmSave(
+      editingId ? 'Update explore entry?' : 'Create explore entry?',
+      editingId ? 'Save changes to this explore entry.' : 'Create this new explore entry.'
+    );
+    if (!ok) return;
+
     setSubmitting(true);
     try {
       const payload = formToPayload(form, { isNew: !editingId });
@@ -202,7 +220,8 @@ export default function ManageExplorePage() {
   }
 
   async function handleDelete(id: string) {
-    if (!window.confirm(`Delete explore entry "${id}"?`)) return;
+    const ok = await confirmDelete('Delete explore entry?', `Delete explore entry "${id}"? This cannot be undone.`);
+    if (!ok) return;
     setError(null);
     try {
       await apiDelete(`/api/explore/admin/entries/${id}`);
@@ -326,52 +345,63 @@ export default function ManageExplorePage() {
           </button>
         </div>
       ) : (
-        <div className="ex-grid-cards">
-          {entries.map((entry) => {
-            const thumb = entry.featured_image?.url
-              ? toDisplayMediaUrl(entry.featured_image.url)
-              : '';
-            return (
-              <article key={entry.id} className="ex-card">
-                <div
-                  className="ex-card-media"
-                  style={thumb ? { backgroundImage: `url(${thumb})` } : undefined}
-                >
-                  {!thumb ? <span className="ex-card-placeholder">No image</span> : null}
-                  <span className={`ex-pill ${entry.status}`}>{entry.status}</span>
-                </div>
-                <div className="ex-card-body">
-                  <p className="ex-card-meta">
-                    {regionName(entry.region_id)} · {categoryTitle(entry.category)}
-                  </p>
-                  <h3>{entry.title}</h3>
-                  <p className="ex-card-desc">
-                    {entry.short_description || entry.full_description || 'No description yet.'}
-                  </p>
-                  <div className="ex-card-foot">
-                    <code>{entry.id}</code>
-                    <div className="ex-card-actions">
-                      <button
-                        type="button"
-                        className="ex-btn ghost sm"
-                        onClick={() => startEdit(entry)}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="ex-btn ghost sm danger"
-                        onClick={() => void handleDelete(entry.id)}
-                      >
-                        Delete
-                      </button>
+        <>
+          <div className="ex-grid-cards">
+            {pageItems.map((entry) => {
+              const thumb = entry.featured_image?.url
+                ? toDisplayMediaUrl(entry.featured_image.url)
+                : '';
+              return (
+                <article key={entry.id} className="ex-card">
+                  <div
+                    className="ex-card-media"
+                    style={thumb ? { backgroundImage: `url(${thumb})` } : undefined}
+                  >
+                    {!thumb ? <span className="ex-card-placeholder">No image</span> : null}
+                    <span className={`ex-pill ${entry.status}`}>{entry.status}</span>
+                  </div>
+                  <div className="ex-card-body">
+                    <p className="ex-card-meta">
+                      {regionName(entry.region_id)} · {categoryTitle(entry.category)}
+                    </p>
+                    <h3>{entry.title}</h3>
+                    <p className="ex-card-desc">
+                      {entry.short_description || entry.full_description || 'No description yet.'}
+                    </p>
+                    <div className="ex-card-foot">
+                      <code>{entry.id}</code>
+                      <div className="ex-card-actions">
+                        <button
+                          type="button"
+                          className="ex-btn ghost sm"
+                          onClick={() => startEdit(entry)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="ex-btn ghost sm danger"
+                          onClick={() => void handleDelete(entry.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                </article>
+              );
+            })}
+          </div>
+          <ListPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            showingFrom={showingFrom}
+            showingTo={showingTo}
+            total={total}
+            itemLabel="places"
+            onPageChange={setPage}
+          />
+        </>
       )}
 
       {editorOpen ? (

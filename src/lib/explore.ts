@@ -28,7 +28,7 @@ export const EXPLORE_CATEGORIES: ExploreCategoryDef[] = [
   { id: 'culture', number: 2, title: 'Culture' },
   { id: 'history-sites', number: 3, title: 'Historical Sites' },
   { id: 'events', number: 4, title: 'Events & Festivals' },
-  { id: 'gastronomy', number: 5, title: 'Gastronomy' },
+  { id: 'gastronomy', number: 5, title: 'Food' },
   { id: 'safety', number: 6, title: 'Safety & Advisory' },
 ];
 

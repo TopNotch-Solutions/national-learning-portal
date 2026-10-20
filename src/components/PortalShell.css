@@ -1,7 +1,12 @@
 .shell {
+  --shell-sidebar-width: 13.5rem;
+  --shell-topbar-height: 3.5rem;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background:
+    radial-gradient(circle at top right, rgba(14, 165, 233, 0.08), transparent 28%),
+    linear-gradient(180deg, #f4f7fb 0%, #eef3f8 100%);
 }
 
 body.shell-nav-locked {
@@ -12,31 +17,139 @@ body.shell-nav-locked {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 0.9rem;
-  background: linear-gradient(180deg, #1f4f8a 0%, #163a66 100%);
+  gap: 0.85rem;
+  padding: 0.55rem 0.9rem;
+  background: linear-gradient(90deg, #0f2a4d 0%, #163a66 55%, #1f4f8a 100%);
   color: #eef3f9;
-  border-bottom: 1px solid rgba(238, 243, 249, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   position: sticky;
   top: 0;
   z-index: 50;
+  box-shadow: 0 8px 20px rgba(15, 42, 77, 0.18);
+}
+
+.shell-logo,
+.shell-brand-logo {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 9px;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
 }
 
 .shell-topbar-brand {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.65rem;
   min-width: 0;
-}
-
-.shell-topbar .shell-brand-mark {
-  width: 2.2rem;
-  height: 2.2rem;
-  font-size: 0.75rem;
+  flex: 1;
 }
 
 .shell-topbar .shell-brand-name {
+  margin: 0;
+  font-family: var(--font-display, Georgia, 'Times New Roman', serif);
   font-size: 0.98rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shell-brand-divider {
+  width: 1px;
+  height: 1.15rem;
+  background: rgba(255, 255, 255, 0.28);
+  flex-shrink: 0;
+}
+
+.shell-topbar .shell-brand-area {
+  margin: 0;
+  color: rgba(238, 243, 249, 0.78);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shell-topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.shell-topbar .shell-user-card {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  max-width: min(42vw, 240px);
+  padding: 0.35rem 0.55rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.shell-topbar .shell-user-avatar {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f4f8a;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.shell-topbar .shell-user-copy {
+  min-width: 0;
+}
+
+.shell-topbar .shell-user-name {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shell-topbar .shell-user-meta {
+  margin: 0.1rem 0 0;
+  color: rgba(238, 243, 249, 0.72);
+  font-size: 0.7rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shell-topbar .shell-logout {
+  appearance: none;
+  flex-shrink: 0;
+  width: auto;
+  min-height: 2.4rem;
+  border: 1px solid rgba(196, 60, 50, 0.28);
+  border-radius: 10px;
+  padding: 0.45rem 0.8rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: #fff;
+  background: #c43c32;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.shell-topbar .shell-logout:hover {
+  background: #a8332a;
+  border-color: rgba(220, 80, 70, 0.75);
 }
 
 .shell-menu-btn {
@@ -102,7 +215,7 @@ body.shell-nav-locked {
   padding: 0;
   margin: 0;
   position: fixed;
-  top: 3.9rem;
+  top: var(--shell-topbar-height);
   right: 0;
   bottom: 0;
   left: 0;
@@ -121,15 +234,15 @@ body.shell-nav-locked {
 
 .shell-sidebar {
   position: fixed;
-  top: 3.9rem;
+  top: var(--shell-topbar-height);
   left: 0;
   z-index: 45;
-  width: min(86vw, 300px);
-  height: calc(100dvh - 3.9rem);
+  width: min(78vw, 15.5rem);
+  height: calc(100dvh - var(--shell-topbar-height));
   display: flex;
   flex-direction: column;
-  gap: 1.35rem;
-  padding: 1.15rem 1rem 1.2rem;
+  gap: 1rem;
+  padding: 0.9rem 0.7rem 1rem;
   color: #eef3f9;
   background:
     radial-gradient(ellipse 90% 55% at 0% 0%, rgba(61, 115, 184, 0.45), transparent 55%),
@@ -152,8 +265,8 @@ body.shell-nav-locked {
 .shell-brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.35rem 0.4rem 0.15rem;
+  gap: 0.55rem;
+  padding: 0.2rem 0.25rem 0.05rem;
 }
 
 .shell-sidebar-close {
@@ -192,7 +305,7 @@ body.shell-nav-locked {
 .shell-brand-name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: #fff;
@@ -200,9 +313,9 @@ body.shell-nav-locked {
 }
 
 .shell-brand-area {
-  margin: 0.2rem 0 0;
+  margin: 0.15rem 0 0;
   color: rgba(238, 243, 249, 0.72);
-  font-size: 0.78rem;
+  font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -212,15 +325,15 @@ body.shell-nav-locked {
   display: flex;
   flex-direction: column;
   flex-wrap: nowrap;
-  gap: 0.3rem;
-  padding: 0.15rem;
+  gap: 0.2rem;
+  padding: 0.1rem;
   flex: 1;
 }
 
 .shell-nav-label {
   width: 100%;
-  margin: 0 0 0.2rem 0.45rem;
-  font-size: 0.7rem;
+  margin: 0 0 0.15rem 0.4rem;
+  font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -230,22 +343,22 @@ body.shell-nav-locked {
 .shell-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.55rem;
   width: 100%;
-  min-height: 44px;
-  padding: 0.7rem 0.8rem;
-  border-radius: 12px;
+  min-height: 2.45rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 10px;
   color: rgba(238, 243, 249, 0.88);
   text-decoration: none;
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.84rem;
   border: 1px solid transparent;
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
 .shell-nav-icon {
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1.05rem;
+  height: 1.05rem;
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -281,82 +394,6 @@ body.shell-nav-locked {
 
 .shell-nav-link.active .shell-nav-icon {
   color: #9ec0e8;
-}
-
-.shell-user {
-  margin-top: auto;
-  display: grid;
-  gap: 0.7rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid rgba(238, 243, 249, 0.14);
-}
-
-.shell-user-card {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.55rem 0.45rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.shell-user-avatar {
-  flex-shrink: 0;
-  width: 2.2rem;
-  height: 2.2rem;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: #fff;
-  color: #1f4f8a;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-}
-
-.shell-user-copy {
-  min-width: 0;
-}
-
-.shell-user-name {
-  margin: 0;
-  font-weight: 700;
-  font-size: 0.88rem;
-  color: #fff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.shell-user-meta {
-  margin: 0.15rem 0 0;
-  color: rgba(238, 243, 249, 0.7);
-  font-size: 0.75rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.shell-logout {
-  appearance: none;
-  width: 100%;
-  min-height: 44px;
-  border: 1px solid rgba(220, 80, 70, 0.55);
-  border-radius: 10px;
-  padding: 0.65rem 0.85rem;
-  font: inherit;
-  font-weight: 600;
-  font-size: 0.88rem;
-  color: #fff;
-  background: #c43c32;
-  cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease;
-}
-
-.shell-logout:hover {
-  background: #a8332a;
-  border-color: rgba(220, 80, 70, 0.75);
 }
 
 .shell-main {
@@ -851,33 +888,85 @@ body.shell-nav-locked {
   gap: 0.5rem;
 }
 
-@media (min-width: 900px) {
-  .shell {
-    display: grid;
-    grid-template-columns: 272px 1fr;
-    grid-template-rows: 1fr;
+@media (max-width: 520px) {
+  .shell-brand-divider,
+  .shell-topbar .shell-brand-area {
+    display: none;
   }
 
-  .shell-topbar,
+  .shell-topbar .shell-user-meta {
+    display: none;
+  }
+
+  .shell-topbar .shell-user-card {
+    max-width: none;
+    padding: 0.25rem;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .shell-topbar .shell-user-copy {
+    display: none;
+  }
+
+  .shell-topbar .shell-logout {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.78rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .shell {
+    --shell-sidebar-width: 12.75rem;
+    display: grid;
+    grid-template-columns: var(--shell-sidebar-width) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+
+  .shell-topbar {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0.55rem 1rem;
+  }
+
+  .shell-topbar-brand {
+    display: flex;
+  }
+
+  .shell-menu-btn,
   .shell-backdrop,
   .shell-sidebar-close {
     display: none !important;
   }
 
+  .shell-topbar .shell-user-card {
+    max-width: 240px;
+  }
+
   .shell-sidebar {
+    grid-column: 1;
+    grid-row: 1 / -1;
     position: sticky;
     top: 0;
     left: auto;
     z-index: auto;
-    width: auto;
+    width: var(--shell-sidebar-width);
+    max-width: var(--shell-sidebar-width);
     height: auto;
     min-height: 100vh;
+    max-height: 100vh;
     transform: none !important;
     visibility: visible !important;
     pointer-events: auto !important;
-    padding: 1.35rem 0.95rem 1.25rem;
+    padding: 1rem 0.55rem 1rem;
     box-shadow: 8px 0 24px rgba(15, 42, 77, 0.18);
-    overflow: visible;
+    overflow-y: auto;
+  }
+
+  .shell-brand-logo {
+    width: 1.75rem;
+    height: 1.75rem;
   }
 
   .shell-nav {
@@ -886,8 +975,23 @@ body.shell-nav-locked {
     flex: 1;
   }
 
+  .shell-nav-link {
+    min-height: 2.35rem;
+    padding: 0.45rem 0.55rem;
+    font-size: 0.8rem;
+    gap: 0.45rem;
+  }
+
+  .shell-nav-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .shell-main {
-    padding: 2rem 2rem 3rem;
+    grid-column: 2;
+    grid-row: 2;
+    padding: 1.25rem 1.15rem 2rem;
   }
 
   .shell-main:has(.td-page) {
@@ -907,7 +1011,7 @@ body.shell-nav-locked {
   }
 
   .staff-layout {
-    grid-template-columns: minmax(280px, 0.95fr) minmax(320px, 1.05fr);
+    grid-template-columns: minmax(240px, 0.95fr) minmax(280px, 1.05fr);
     align-items: start;
   }
 
@@ -918,5 +1022,34 @@ body.shell-nav-locked {
 
   .staff-item .portal-row-actions {
     grid-column: auto;
+  }
+}
+
+@media (min-width: 1100px) {
+  .shell {
+    --shell-sidebar-width: 13.75rem;
+  }
+
+  .shell-topbar {
+    padding: 0.65rem 1.25rem;
+  }
+
+  .shell-sidebar {
+    padding: 1.15rem 0.7rem 1.1rem;
+  }
+
+  .shell-nav-link {
+    font-size: 0.84rem;
+    padding: 0.5rem 0.65rem;
+  }
+
+  .shell-main {
+    padding: 1.75rem 1.75rem 2.5rem;
+  }
+}
+
+@media (min-width: 1400px) {
+  .shell {
+    --shell-sidebar-width: 14.5rem;
   }
 }

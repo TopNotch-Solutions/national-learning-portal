@@ -2,8 +2,12 @@ import PortalShell from '../../components/PortalShell';
 
 const teacherNav = [
   { to: '/teacher', label: 'Dashboard', end: true },
-  { to: '/teacher/content/new', label: 'Add content' },
+  { to: '/teacher/topics', label: 'Manage topics' },
+  { to: '/teacher/units', label: 'Manage units' },
+  { to: '/teacher/tips', label: 'Manage tips' },
+  { to: '/teacher/media', label: 'Images & videos' },
   { to: '/teacher/quizzes', label: 'Manage quizzes' },
+  { to: '/teacher/materials', label: 'Manage materials' },
   { to: '/teacher/exams', label: 'Past papers & memos' },
 ];
 

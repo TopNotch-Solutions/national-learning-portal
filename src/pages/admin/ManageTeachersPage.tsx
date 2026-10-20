@@ -7,6 +7,7 @@ import {
   getStoredUser,
   type StaffMember,
 } from '../../lib/api';
+import { confirmDelete, confirmSave } from '../../lib/confirm';
 import './ManageTeachers.css';
 
 const GRADES = Array.from({ length: 12 }, (_, i) => `Grade ${i + 1}`);
@@ -212,6 +213,15 @@ export default function ManageTeachersPage() {
     event.preventDefault();
     setError(null);
     setSuccess(null);
+
+    const ok = await confirmSave(
+      editingId ? 'Update teacher?' : 'Create teacher?',
+      editingId
+        ? 'Save changes to this teacher account.'
+        : 'Create this new teacher account.'
+    );
+    if (!ok) return;
+
     setSubmitting(true);
 
     const payload = {
@@ -247,7 +257,8 @@ export default function ManageTeachersPage() {
       setError('You cannot delete your own account');
       return;
     }
-    const confirmed = window.confirm(
+    const confirmed = await confirmDelete(
+      'Delete teacher?',
       `Delete ${person.first_name} ${person.last_name}? This cannot be undone.`
     );
     if (!confirmed) return;

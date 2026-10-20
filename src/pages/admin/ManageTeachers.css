@@ -492,7 +492,7 @@
 .td-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 1200;
   background: rgba(12, 22, 38, 0.45);
   display: grid;
   place-items: center;
@@ -530,6 +530,16 @@
 
   .td-dash-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1099px) {
+  .td-page {
+    margin: 14px;
+  }
+
+  .td-header-actions {
+    gap: 0.5rem;
   }
 }
 

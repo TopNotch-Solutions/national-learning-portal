@@ -8,6 +8,10 @@ import {
 } from '../../lib/api';
 import '../admin/ManageTeachers.css';
 import './ManageQuizzes.css';
+import './TeacherContent.css';
+import ContentAssignmentBanner from './ContentAssignmentBanner';
+import { confirmDelete, confirmSave, type TopicItem } from './contentHelpers';
+import { useTeacherAssignment } from './useTeacherAssignment';
 
 type QuestionType = 'true_false' | 'single' | 'multiple';
 
@@ -23,6 +27,9 @@ type Quiz = {
   id: number;
   title: string;
   subject: string;
+  grade?: string | null;
+  topic_id?: number | null;
+  topic?: string | null;
   description: string | null;
   questions: Array<{
     type: QuestionType;
@@ -73,9 +80,20 @@ function questionCount(quiz: Quiz) {
 
 export default function ManageQuizzesPage() {
   const currentUser = getStoredUser();
-  const registeredSubject = currentUser?.subject?.trim() || '';
   const year = new Date().getFullYear();
+  const {
+    hasAssignment,
+    selectedGradeId,
+    selectedGrade,
+    loadingGrades,
+    assignmentError,
+    profileGrade,
+    profileSubject,
+  } = useTeacherAssignment();
+
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  const [topics, setTopics] = useState<TopicItem[]>([]);
+  const [loadingTopics, setLoadingTopics] = useState(false);
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | QuestionType>('all');
   const [page, setPage] = useState(1);
@@ -83,13 +101,29 @@ export default function ManageQuizzesPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [topicId, setTopicId] = useState('');
   const [questions, setQuestions] = useState<Question[]>([emptyQuestion()]);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
-  const [profileSubject, setProfileSubject] = useState(registeredSubject);
+  const selectedTopic = topics.find((t) => String(t.id) === String(topicId)) || null;
+
+  async function loadTopics(gradeId: number) {
+    setLoadingTopics(true);
+    try {
+      const rows = await apiGet<TopicItem[]>(
+        `/api/content/topics?grade_id=${gradeId}`,
+        true
+      );
+      setTopics(rows);
+    } catch {
+      setTopics([]);
+    } finally {
+      setLoadingTopics(false);
+    }
+  }
 
   async function loadQuizzes() {
     setLoading(true);
@@ -112,7 +146,6 @@ export default function ManageQuizzesPage() {
           grade: me.user.grade ?? null,
         };
         localStorage.setItem('edu_user', JSON.stringify(nextUser));
-        setProfileSubject(me.user.subject?.trim() || '');
       }
       const rows = await apiGet<Quiz[]>('/api/teacher/quizzes');
       setQuizzes(rows);
@@ -127,19 +160,36 @@ export default function ManageQuizzesPage() {
     void loadQuizzes();
   }, []);
 
+  useEffect(() => {
+    if (selectedGradeId == null) {
+      setTopics([]);
+      return;
+    }
+    void loadTopics(selectedGradeId);
+  }, [selectedGradeId]);
+
   function resetForm() {
     setEditingId(null);
     setTitle('');
     setDescription('');
+    setTopicId('');
     setQuestions([emptyQuestion()]);
   }
 
   function openCreate() {
-    if (!profileSubject) {
-      setError('Your profile has no registered subject. Ask an admin to set it first.');
+    if (!hasAssignment) {
+      setError(
+        assignmentError ||
+          'Your profile has no grade and subject assignment. Ask an admin to set them first.'
+      );
+      return;
+    }
+    if (topics.length === 0) {
+      setError('Create a topic first, then attach quizzes to it.');
       return;
     }
     resetForm();
+    setTopicId(String(topics[0].id));
     setFormOpen(true);
     setError(null);
     setSuccess(null);
@@ -149,6 +199,13 @@ export default function ManageQuizzesPage() {
     setEditingId(quiz.id);
     setTitle(quiz.title);
     setDescription(quiz.description || '');
+    const nextTopicId =
+      quiz.topic_id != null && Number(quiz.topic_id) > 0
+        ? String(quiz.topic_id)
+        : topics[0]
+          ? String(topics[0].id)
+          : '';
+    setTopicId(nextTopicId);
     setQuestions(
       (quiz.questions || []).map((question) => ({
         key: newKey(),
@@ -172,6 +229,22 @@ export default function ManageQuizzesPage() {
     setFormOpen(false);
     resetForm();
   }
+
+  // Keep the selected topic in sync once topics finish loading (edit race).
+  useEffect(() => {
+    if (!formOpen || !editingId || topics.length === 0) return;
+    if (topicId && topics.some((topic) => String(topic.id) === String(topicId))) return;
+
+    const editingQuiz = quizzes.find((quiz) => quiz.id === editingId);
+    if (editingQuiz?.topic_id != null && Number(editingQuiz.topic_id) > 0) {
+      const match = topics.find((topic) => Number(topic.id) === Number(editingQuiz.topic_id));
+      if (match) {
+        setTopicId(String(match.id));
+        return;
+      }
+    }
+    if (!topicId) setTopicId(String(topics[0].id));
+  }, [formOpen, editingId, topics, quizzes, topicId]);
 
   function setQuestionType(index: number, type: QuestionType) {
     setQuestions((current) =>
@@ -275,6 +348,19 @@ export default function ManageQuizzesPage() {
     event.preventDefault();
     setError(null);
     setSuccess(null);
+
+    const nextTopicId = Number(topicId);
+    if (!Number.isFinite(nextTopicId) || nextTopicId < 1) {
+      setError('Select a topic for this quiz.');
+      return;
+    }
+
+    const ok = await confirmSave(
+      editingId ? 'Update quiz?' : 'Create quiz?',
+      editingId ? 'Save changes to this quiz.' : 'Publish this new quiz.'
+    );
+    if (!ok) return;
+
     setSubmitting(true);
 
     const payloadQuestions = questions.map((question) => ({
@@ -291,6 +377,7 @@ export default function ManageQuizzesPage() {
       const payload = {
         title: title.trim(),
         description: description.trim(),
+        topic_id: nextTopicId,
         questions: payloadQuestions,
       };
 
@@ -315,7 +402,10 @@ export default function ManageQuizzesPage() {
       setError('You can only delete your own quizzes');
       return;
     }
-    const confirmed = window.confirm(`Delete “${quiz.title}”? This cannot be undone.`);
+    const confirmed = await confirmDelete(
+      'Delete quiz?',
+      `Delete “${quiz.title}”? This cannot be undone.`
+    );
     if (!confirmed) return;
 
     try {
@@ -352,7 +442,7 @@ export default function ManageQuizzesPage() {
         if (!hasType) return false;
       }
       if (!q) return true;
-      return [quiz.title, quiz.subject, quiz.description, quiz.author]
+      return [quiz.title, quiz.subject, quiz.grade, quiz.topic, quiz.description, quiz.author]
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(q));
     });
@@ -377,8 +467,8 @@ export default function ManageQuizzesPage() {
             <span className="td-cycle">{year} Academic Cycle</span>
           </div>
           <p className="td-lede">
-            Create and manage quizzes with true/false, single-choice, and multiple-choice
-            questions.
+            Create and manage quizzes tied to a topic. Grade and subject come from the selected
+            topic.
           </p>
         </div>
         <div className="td-header-actions">
@@ -388,7 +478,15 @@ export default function ManageQuizzesPage() {
         </div>
       </header>
 
-      {(error || success) && (
+      <ContentAssignmentBanner
+        loading={loadingGrades}
+        hasAssignment={hasAssignment}
+        profileGrade={profileGrade}
+        profileSubject={profileSubject}
+        assignmentError={assignmentError}
+      />
+
+      {(error || success) && !formOpen && (
         <p className={`portal-message ${error ? 'error' : 'success'}`}>{error || success}</p>
       )}
 
@@ -411,7 +509,7 @@ export default function ManageQuizzesPage() {
             <span className="sr-only">Search quizzes</span>
             <input
               type="search"
-              placeholder="Search by title, subject, or author…"
+              placeholder="Search by title, topic, grade, subject, or author…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -451,13 +549,23 @@ export default function ManageQuizzesPage() {
         </div>
       </section>
 
-      <section className="td-table-card">
+      <section className="td-table-card teacher-form-card">
+        <div className="teacher-form-card-head exam-list-head">
+          <div>
+            <p className="td-chip-label">Assessments</p>
+            <h2>Quizzes</h2>
+          </div>
+          <button className="td-btn primary" type="button" onClick={openCreate}>
+            + Add quiz
+          </button>
+        </div>
         <div className="td-table-wrap">
           <table className="td-table quiz-table">
             <thead>
               <tr>
                 <th>Quiz</th>
-                <th>Subject</th>
+                <th>Topic</th>
+                <th>Grade / Subject</th>
                 <th>Questions</th>
                 <th>Types used</th>
                 <th>Author</th>
@@ -467,14 +575,14 @@ export default function ManageQuizzesPage() {
             <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={6} className="td-empty">
+                  <td colSpan={7} className="td-empty">
                     Loading quizzes…
                   </td>
                 </tr>
               )}
               {!loading && pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="td-empty">
+                  <td colSpan={7} className="td-empty">
                     No quizzes match the current filters.
                   </td>
                 </tr>
@@ -493,7 +601,16 @@ export default function ManageQuizzesPage() {
                         </p>
                       </td>
                       <td>
-                        <span className="td-pill subject">{quiz.subject}</span>
+                        {quiz.topic ? (
+                          quiz.topic
+                        ) : (
+                          <span className="td-muted">No topic linked</span>
+                        )}
+                      </td>
+                      <td>
+                        <span className="td-pill subject">
+                          {[quiz.grade, quiz.subject].filter(Boolean).join(' · ') || '—'}
+                        </span>
                       </td>
                       <td>{questionCount(quiz)}</td>
                       <td>
@@ -592,6 +709,38 @@ export default function ManageQuizzesPage() {
               {error && <p className="portal-message error">{error}</p>}
 
               <div className="portal-form-grid">
+                <div className="field portal-form-span">
+                  <label htmlFor="quiz-topic">Topic</label>
+                  <select
+                    id="quiz-topic"
+                    value={topicId}
+                    onChange={(e) => setTopicId(e.target.value)}
+                    required
+                    disabled={submitting || loadingTopics}
+                  >
+                    <option value="">Select a topic</option>
+                    {topics.map((topic) => (
+                      <option key={topic.id} value={String(topic.id)}>
+                        {topic.topic}
+                      </option>
+                    ))}
+                  </select>
+                  {(selectedTopic || selectedGrade) && (
+                    <p className="content-context" style={{ marginTop: '0.55rem', marginBottom: 0 }}>
+                      Grade / subject:{' '}
+                      <strong>
+                        {selectedGrade
+                          ? `${selectedGrade.grade} · ${selectedGrade.subject}`
+                          : `${profileGrade} · ${profileSubject}`}
+                      </strong>
+                    </p>
+                  )}
+                  {!loadingTopics && topics.length === 0 && (
+                    <p className="portal-message error" style={{ marginTop: '0.55rem' }}>
+                      No topics yet. Create a topic first under Topics.
+                    </p>
+                  )}
+                </div>
                 <div className="field portal-form-span">
                   <label htmlFor="quiz-title">Quiz title</label>
                   <input

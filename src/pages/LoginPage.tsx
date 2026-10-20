@@ -11,6 +11,7 @@ import {
 
 type LoginResponse = {
   token: string;
+  refreshToken: string;
   user: PortalUser;
 };
 
@@ -37,7 +38,7 @@ export default function LoginPage() {
 
     try {
       const data = await apiPost<LoginResponse>('/api/auth/login', { email, password });
-      setSession(data.token, data.user);
+      setSession(data.token, data.user, data.refreshToken);
       navigate(homePathForRole(data.user.role));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');

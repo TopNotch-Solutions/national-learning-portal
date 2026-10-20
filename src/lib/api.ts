@@ -23,8 +23,20 @@ export type StaffMember = {
   created_at?: string;
 };
 
+type TokenPair = {
+  token: string;
+  refreshToken: string;
+  user?: PortalUser;
+};
+
+let refreshInFlight: Promise<boolean> | null = null;
+
 function getToken() {
   return localStorage.getItem('edu_token');
+}
+
+function getRefreshToken() {
+  return localStorage.getItem('edu_refresh_token');
 }
 
 export function getStoredUser(): PortalUser | null {
@@ -37,13 +49,21 @@ export function getStoredUser(): PortalUser | null {
   }
 }
 
-export function setSession(token: string, user: PortalUser) {
+export function setSession(
+  token: string,
+  user: PortalUser,
+  refreshToken?: string | null
+) {
   localStorage.setItem('edu_token', token);
   localStorage.setItem('edu_user', JSON.stringify(user));
+  if (refreshToken) {
+    localStorage.setItem('edu_refresh_token', refreshToken);
+  }
 }
 
 export function clearSession() {
   localStorage.removeItem('edu_token');
+  localStorage.removeItem('edu_refresh_token');
   localStorage.removeItem('edu_user');
 }
 
@@ -56,7 +76,11 @@ export function homePathForRole(role: PortalUser['role']) {
 async function parseResponse<T>(res: Response): Promise<T> {
   const data = (await res.json().catch(() => ({}))) as T & { message?: string; error?: string };
   if (!res.ok) {
-    throw new Error(data.message || data.error || 'Request failed');
+    const error = new Error(data.message || data.error || 'Request failed') as Error & {
+      status?: number;
+    };
+    error.status = res.status;
+    throw error;
   }
   return data;
 }
@@ -92,43 +116,111 @@ async function withNetworkError<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
-export async function apiPost<T>(path: string, body: unknown, auth = false): Promise<T> {
+async function tryRefreshSession(): Promise<boolean> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return false;
+
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      try {
+        assertApiBase();
+        const res = await fetch(`${API_BASE}/api/auth/refresh`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken }),
+        });
+        const data = await parseResponse<TokenPair & { user: PortalUser }>(res);
+        const user = data.user || getStoredUser();
+        if (!user) {
+          clearSession();
+          return false;
+        }
+        setSession(data.token, user, data.refreshToken);
+        return true;
+      } catch {
+        clearSession();
+        return false;
+      } finally {
+        refreshInFlight = null;
+      }
+    })();
+  }
+
+  return refreshInFlight;
+}
+
+async function requestWithAuthRetry(
+  path: string,
+  init: RequestInit,
+  auth: boolean
+): Promise<Response> {
   assertApiBase();
+  const res = await fetch(`${API_BASE}${path}`, init);
+
+  if (!auth || res.status !== 401 || path.includes('/api/auth/')) {
+    return res;
+  }
+
+  const refreshed = await tryRefreshSession();
+  if (!refreshed) return res;
+
+  const retryHeaders = new Headers(init.headers || {});
+  const token = getToken();
+  if (token) retryHeaders.set('Authorization', `Bearer ${token}`);
+
+  return fetch(`${API_BASE}${path}`, { ...init, headers: retryHeaders });
+}
+
+export async function apiPost<T>(path: string, body: unknown, auth = false): Promise<T> {
   return withNetworkError(async () => {
-    const res = await fetch(`${API_BASE}${path}`, {
-      method: 'POST',
-      headers: authHeaders(auth, true),
-      body: JSON.stringify(body),
-    });
+    const res = await requestWithAuthRetry(
+      path,
+      {
+        method: 'POST',
+        headers: authHeaders(auth, true),
+        body: JSON.stringify(body),
+      },
+      auth
+    );
     return parseResponse<T>(res);
   });
 }
 
 export async function apiPut<T>(path: string, body: unknown, auth = true): Promise<T> {
-  assertApiBase();
   return withNetworkError(async () => {
-    const res = await fetch(`${API_BASE}${path}`, {
-      method: 'PUT',
-      headers: authHeaders(auth, true),
-      body: JSON.stringify(body),
-    });
+    const res = await requestWithAuthRetry(
+      path,
+      {
+        method: 'PUT',
+        headers: authHeaders(auth, true),
+        body: JSON.stringify(body),
+      },
+      auth
+    );
     return parseResponse<T>(res);
   });
 }
 
 export async function apiDelete<T>(path: string, auth = true): Promise<T> {
-  assertApiBase();
   return withNetworkError(async () => {
-    const res = await fetch(`${API_BASE}${path}`, {
-      method: 'DELETE',
-      headers: authHeaders(auth),
-    });
+    const res = await requestWithAuthRetry(
+      path,
+      {
+        method: 'DELETE',
+        headers: authHeaders(auth),
+      },
+      auth
+    );
     return parseResponse<T>(res);
   });
 }
 
-export async function apiUpload<T>(path: string, formData: FormData, auth = true): Promise<T> {
-  assertApiBase();
+export async function apiUpload<T>(
+  path: string,
+  formData: FormData,
+  auth = true,
+  method: 'POST' | 'PUT' = 'POST'
+): Promise<T> {
   return withNetworkError(async () => {
     const headers: Record<string, string> = {};
     if (auth) {
@@ -136,23 +228,41 @@ export async function apiUpload<T>(path: string, formData: FormData, auth = true
       if (token) headers.Authorization = `Bearer ${token}`;
     }
 
-    const res = await fetch(`${API_BASE}${path}`, {
-      method: 'POST',
-      headers,
-      body: formData,
-    });
+    const res = await requestWithAuthRetry(
+      path,
+      {
+        method,
+        headers,
+        body: formData,
+      },
+      auth
+    );
     return parseResponse<T>(res);
   });
 }
 
 export async function apiGet<T>(path: string, auth = true): Promise<T> {
-  assertApiBase();
   return withNetworkError(async () => {
-    const res = await fetch(`${API_BASE}${path}`, {
-      headers: authHeaders(auth),
-    });
+    const res = await requestWithAuthRetry(
+      path,
+      {
+        headers: authHeaders(auth),
+      },
+      auth
+    );
     return parseResponse<T>(res);
   });
+}
+
+export async function apiLogout() {
+  const refreshToken = getRefreshToken();
+  try {
+    await apiPost('/api/auth/logout', { refreshToken }, true);
+  } catch {
+    // Clear local session even if the API call fails.
+  } finally {
+    clearSession();
+  }
 }
 
 export function fileUrl(pathOrUrl: string | null | undefined) {
