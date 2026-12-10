@@ -2,6 +2,7 @@ import PortalShell from '../../components/PortalShell';
 
 const teacherNav = [
   { to: '/teacher', label: 'Dashboard', end: true },
+  { to: '/teacher/lessons', label: 'Lessons (app)' },
   { to: '/teacher/topics', label: 'Manage topics' },
   { to: '/teacher/units', label: 'Manage units' },
   { to: '/teacher/tips', label: 'Manage tips' },

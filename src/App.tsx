@@ -14,6 +14,8 @@ import ManageGastronomyPage from './pages/admin/ManageGastronomyPage';
 import TeacherLayout from './pages/teacher/TeacherLayout';
 import TeacherDashboard from './pages/teacher/TeacherDashboard';
 import TeacherTopicsPage from './pages/teacher/TeacherTopicsPage';
+import TeacherLessonsPage from './pages/teacher/TeacherLessonsPage';
+import TeacherLessonEditorPage from './pages/teacher/TeacherLessonEditorPage';
 import TeacherUnitsPage from './pages/teacher/TeacherUnitsPage';
 import TeacherTipsPage from './pages/teacher/TeacherTipsPage';
 import TeacherMediaPage from './pages/teacher/TeacherMediaPage';
@@ -61,6 +63,9 @@ export default function App() {
         <Route element={<ProtectedRoute allow={['teacher']} />}>
           <Route path="/teacher" element={<TeacherLayout />}>
             <Route index element={<TeacherDashboard />} />
+            <Route path="lessons" element={<TeacherLessonsPage />} />
+            <Route path="lessons/new" element={<TeacherLessonEditorPage />} />
+            <Route path="lessons/:lessonId" element={<TeacherLessonEditorPage />} />
             <Route path="topics" element={<TeacherTopicsPage />} />
             <Route path="units" element={<TeacherUnitsPage />} />
             <Route path="tips" element={<TeacherTipsPage />} />

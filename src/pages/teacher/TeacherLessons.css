@@ -1,0 +1,231 @@
+/* Lesson list */
+
+.lesson-unit {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.lesson-unit-head h3 {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.lesson-unit-head .td-muted {
+  margin: 0.25rem 0 0;
+}
+
+.lesson-status {
+  display: inline-flex;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.lesson-status.published {
+  color: #1b6b45;
+  background: rgba(27, 107, 69, 0.12);
+}
+
+.lesson-status.draft {
+  color: #8a4d12;
+  background: #f8ead7;
+}
+
+/* Lesson editor — same field look as .content-modal-form */
+
+.lesson-editor .lesson-section {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.lesson-section-head {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+}
+
+.lesson-section-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.lesson-section-head .td-muted {
+  margin: 0.2rem 0 0;
+  font-size: 0.86rem;
+}
+
+.lesson-step {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.lesson-editor .field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.lesson-editor label {
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: #0f2a4d;
+}
+
+.lesson-editor .quiz-correct {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.lesson-editor .field-hint {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.lesson-editor .field input,
+.lesson-editor .field textarea,
+.lesson-editor .field select,
+.lesson-editor .sort-row input,
+.lesson-editor .sort-row select {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #d5dee9;
+  border-radius: 10px;
+  font: inherit;
+  background: #fff;
+}
+
+.lesson-editor input:focus,
+.lesson-editor textarea:focus,
+.lesson-editor select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(31, 79, 138, 0.14);
+}
+
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.lesson-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lesson-grid-full {
+  grid-column: 1 / -1;
+}
+
+.lesson-option-letter {
+  width: 1.6rem;
+  text-align: center;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+/* Lab picker */
+
+.lab-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.6rem;
+}
+
+.lab-option {
+  appearance: none;
+  display: grid;
+  gap: 0.3rem;
+  text-align: left;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.lab-option span {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.lab-option.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px rgba(31, 79, 138, 0.18);
+}
+
+.lab-kind {
+  margin-left: 0.45rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  font-size: 0.68rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.sort-editor {
+  display: grid;
+  gap: 1rem;
+}
+
+.sort-editor .td-chip-label {
+  margin: 0 0 0.45rem;
+}
+
+.sort-editor .td-btn {
+  margin-top: 0.55rem;
+}
+
+.sort-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.sort-item-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.4fr) auto;
+}
+
+.lesson-save-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 -6px 20px rgba(15, 42, 77, 0.08);
+}
+
+.lesson-save-bar .td-muted {
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 700px) {
+  .lesson-grid,
+  .lesson-grid-3,
+  .sort-item-row {
+    grid-template-columns: 1fr;
+  }
+}
